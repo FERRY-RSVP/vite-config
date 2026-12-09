@@ -24,7 +24,6 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@ferryrsvp/runtime-manifest": ">=2",
     "vite": ">=8",
     "vite-plugin-checker": ">=0.9"
   },
