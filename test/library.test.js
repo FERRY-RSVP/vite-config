@@ -92,19 +92,44 @@ describe("defineLibraryConfig", () => {
 
   describe("bundle (the 404 subpath fix)", () => {
     const CORE = "@ferryrsvp/ferry-consent-core";
-    const external = async () =>
-      (await resolve({ ...base, bundle: [CORE] })).build.rollupOptions.external;
+    const externalWith = async (bundle) =>
+      (await resolve({ ...base, bundle })).build.rollupOptions.external;
+
+    // CONTROL: without `bundle`, the manifest matcher treats core (and its
+    // subpaths) as external. This proves the regression test below is NOT
+    // vacuous — core really is true→false ONLY because of the bundle exception,
+    // so deleting the bundle logic would flip these and fail the suite.
+    it("externalizes core and its subpath WITHOUT bundle (control)", async () => {
+      const external = await externalWith([]);
+      expect(external(CORE)).toBe(true);
+      expect(external(`${CORE}/stored-consent`)).toBe(true);
+    });
 
     it("bundles the bare id (external returns false)", async () => {
-      expect((await external())(CORE)).toBe(false);
+      expect((await externalWith([CORE]))(CORE)).toBe(false);
     });
 
     it("bundles a subpath export (external returns false)", async () => {
-      expect((await external())(`${CORE}/stored-consent`)).toBe(false);
+      expect((await externalWith([CORE]))(`${CORE}/stored-consent`)).toBe(
+        false,
+      );
     });
 
     it("keeps import-map-owned specifiers external (returns true)", async () => {
-      expect((await external())("@esm.sh/zod")).toBe(true);
+      expect((await externalWith([CORE]))("@esm.sh/zod")).toBe(true);
+    });
+
+    // rollup calls external as (source, importer, isResolved). The bundle
+    // wrapper must forward those extra args to the matcher; for a non-bundled
+    // id the 3-arg call must agree with the bare matcher's verdict.
+    it("forwards rollup's extra args (importer, isResolved) to the matcher", async () => {
+      const external = await externalWith([CORE]);
+      expect(external("@esm.sh/zod", "src/index.ts", false)).toBe(
+        external("@esm.sh/zod"),
+      );
+      expect(external("./local-relative.js", "src/index.ts", false)).toBe(
+        external("./local-relative.js"),
+      );
     });
   });
 });
