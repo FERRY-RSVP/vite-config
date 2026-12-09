@@ -1,0 +1,44 @@
+name: Smoke gate
+
+# Every FERRY-RSVP front-end repo builds through these factories, so an
+# output-affecting change must not merge silently. This builds each fixture
+# under the pinned toolchain (committed lockfile -> `npm ci`) and compares the
+# build invariants to test/__golden__/. A deliberate change updates the goldens
+# in the same PR (`node scripts/check-invariants.mjs --update`). Make this a
+# required status check on main.
+#
+# Publish-time prerequisite (not resolved here): the `@ferryrsvp/runtime-manifest`
+# devDependency installs from git, so CI needs read access to that repo -- either
+# an SSH deploy key, or the repo being public with the lockfile resolving it
+# over https.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check build invariants
+        run: node scripts/check-invariants.mjs

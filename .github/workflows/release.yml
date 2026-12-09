@@ -1,14 +1,37 @@
-# Skeleton — finalized in Task 5 (smoke-gate-gated tag + moving v1 pointer).
-name: Release
+name: Move major tag
+
+# Release procedure:
+#   1. A PR to main must pass the "Smoke gate" check (gate.yml, required).
+#      Output-affecting changes update test/__golden__/ in the same PR.
+#   2. Merge to main.
+#   3. Cut a release deliberately: push a tag v1.N.0 on the merged commit.
+#   4. This workflow force-moves the moving major tag (v1) to it, so consumers
+#      pinning "#v1" pick up the release. Nothing is released on merge alone.
+# A breaking change to the four runtime-manifest symbols this package imports
+# is the only case that warrants a new major (v2).
 
 on:
-  workflow_dispatch:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  placeholder:
+  move-major-tag:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Release workflow not yet implemented"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Point vMAJOR at ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"      # e.g. v1.5.0
+          MAJOR="${TAG%%.*}"            # e.g. v1
+          echo "Moving ${MAJOR} -> ${TAG}"
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -f "${MAJOR}" "${TAG}"
+          git push -f origin "refs/tags/${MAJOR}"

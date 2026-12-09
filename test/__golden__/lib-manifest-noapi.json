@@ -1,0 +1,10 @@
+{
+  "modules": [],
+  "externals": [
+    "@esm.sh/zod"
+  ],
+  "format": "es",
+  "fileNames": [
+    "index.mjs"
+  ]
+}

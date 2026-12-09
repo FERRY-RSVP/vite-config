@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "./shared-[hash].js"
+  ],
+  "externals": [
+    "@esm.sh/react"
+  ],
+  "format": "es",
+  "fileNames": [
+    "a.mjs",
+    "b.mjs",
+    "shared-[hash].js"
+  ]
+}

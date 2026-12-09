@@ -1,30 +1,12 @@
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
-import { createRequire } from "node:module";
 import { describeBuild } from "../src/invariant.js";
-
-const fixtures = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
-const root = (name) => join(fixtures, name);
-const out = (name, outName = name) => join(root(name), "build", outName);
-
-// Builds run as a child process with the fixture as cwd: the slice factory's
-// vite-plugin-checker resolves tsconfig.json against cwd and process.exit()s on
-// type errors, which must not take the test worker down.
-const viteBin = join(
-  dirname(createRequire(import.meta.url).resolve("vite/package.json")),
-  "bin/vite.js");
-const buildFixture = (name, configFile = "vite.config.mjs") =>
-  execFileSync(process.execPath, [viteBin, "build", "--config", configFile],
-    { cwd: root(name), stdio: "pipe" });
+import {
+  FIXTURES, buildFixture, fixtureOut as out,
+} from "./fixtures/_harness.mjs";
 
 describe("describeBuild", () => {
   beforeAll(async () => {
-    for (const name of [
-      "slice-multi", "slice-single-noapi", "lib-manifest-api",
-      "lib-manifest-noapi", "lib-none", "lib-bundle",
-    ]) buildFixture(name);
+    for (const name of FIXTURES) buildFixture(name);
   }, 120_000);
 
   it("slice-multi: shared module is a relative chunk, react is external", () => {
