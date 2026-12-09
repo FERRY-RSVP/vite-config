@@ -67,13 +67,13 @@ describe("describeBuild", () => {
     expect(inv.externals).not.toContain("@ferryrsvp/fixture-core/stored-sub");
   });
 
-  it("two builds of the same fixture yield equal invariants", async () => {
+  it("two builds of the same fixture yield equal invariants", () => {
     const first = describeBuild(out("slice-multi"));
     buildFixture("slice-multi");
     expect(describeBuild(out("slice-multi"))).toEqual(first);
   }, 60_000);
 
-  it("an added external changes externals but not modules", async () => {
+  it("an added external changes externals but not modules", () => {
     // Same sources as lib-bundle, but without `bundle`: the core and its
     // subpath now leak out as bare imports.
     buildFixture("lib-bundle", "vite.config.leaky.mjs");

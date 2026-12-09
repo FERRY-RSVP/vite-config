@@ -24,9 +24,9 @@
     "test": "vitest run"
   },
   "peerDependencies": {
+    "@ferryrsvp/runtime-manifest": ">=2",
     "vite": ">=8",
-    "vite-plugin-checker": ">=0.9",
-    "@ferryrsvp/runtime-manifest": ">=2"
+    "vite-plugin-checker": ">=0.9"
   },
   "peerDependenciesMeta": {
     "vite-plugin-checker": {
@@ -34,9 +34,11 @@
     }
   },
   "devDependencies": {
+    "@ferryrsvp/runtime-manifest": "github:FERRY-RSVP/runtime-manifest#v4",
+    "es-module-lexer": "^1.7.0",
+    "typescript": "^5.9.3",
     "vite": "^8.2.2",
     "vite-plugin-checker": "^0.9.3",
-    "vitest": "^3.2.4",
-    "@ferryrsvp/runtime-manifest": "github:FERRY-RSVP/runtime-manifest#v4"
+    "vitest": "^3.2.4"
   }
 }
