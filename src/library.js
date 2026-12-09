@@ -1,7 +1,8 @@
-import { defineConfig } from "vite";
+import { defineConfig, version as viteVersion } from "vite";
 import {
   manifest, createExternalMatcher, apiDefines, resolveEnvironment,
 } from "@ferryrsvp/runtime-manifest";
+import { assertViteVersion } from "./assert-vite.js";
 
 export function defineLibraryConfig({
   name, srcFiles, srcPrefix = "",
@@ -9,6 +10,7 @@ export function defineLibraryConfig({
   externals = "manifest", bundle = [],
   checker: withChecker = false, tsconfigPath = "./tsconfig.json",
 }) {
+  assertViteVersion(viteVersion);
   const outDir = `build/${name}`;
 
   // Externalise anything the import map already serves, EXCEPT ids listed in
