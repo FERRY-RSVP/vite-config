@@ -12,7 +12,9 @@
     "releaseTags": true
   },
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./slice": "./src/slice.js",
+    "./library": "./src/library.js"
   },
   "files": [
     "src",
