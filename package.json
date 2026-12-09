@@ -1,0 +1,40 @@
+{
+  "name": "@ferryrsvp/vite-config",
+  "description": "Shared per-policy Vite config factories (slice, library) for FERRY-RSVP front-end packages.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "ferryrsvp": {
+    "policy": "none",
+    "releaseTags": true
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "vite": ">=8",
+    "vite-plugin-checker": ">=0.9",
+    "@ferryrsvp/runtime-manifest": ">=2"
+  },
+  "peerDependenciesMeta": {
+    "vite-plugin-checker": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "vite": "^8.2.2",
+    "vite-plugin-checker": "^0.9.3",
+    "vitest": "^3.2.4",
+    "@ferryrsvp/runtime-manifest": "github:FERRY-RSVP/runtime-manifest#v4"
+  }
+}

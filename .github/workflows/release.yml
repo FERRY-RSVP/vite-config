@@ -1,0 +1,14 @@
+# Skeleton — finalized in Task 5 (smoke-gate-gated tag + moving v1 pointer).
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Release workflow not yet implemented"
