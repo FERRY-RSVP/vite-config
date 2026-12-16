@@ -19,6 +19,14 @@ describe("describeBuild", () => {
     expect(inv.fileNames).toEqual(["a.mjs", "b.mjs", "shared-[hash].js"]);
   });
 
+  it("slice-css: stylesheets become a JS chunk, no .css asset", () => {
+    const inv = describeBuild(out("slice-css"));
+    expect(inv.externals).toEqual([]);
+    expect(inv.fileNames).toEqual(
+      ["a.mjs", "b.mjs", "shared.css.slice-css-[hash].js"]);
+    expect(inv.fileNames.some((f) => f.endsWith(".css"))).toBe(false);
+  });
+
   it("slice-single-noapi: single entry, no imports", () => {
     expect(describeBuild(out("slice-single-noapi"))).toEqual({
       modules: [], externals: [], format: "es", fileNames: ["index.mjs"],

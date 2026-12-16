@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "./shared.css.slice-css-[hash].js"
+  ],
+  "externals": [],
+  "format": "es",
+  "fileNames": [
+    "a.mjs",
+    "b.mjs",
+    "shared.css.slice-css-[hash].js"
+  ]
+}
