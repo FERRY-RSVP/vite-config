@@ -1,4 +1,4 @@
-import { defineConfig, version as viteVersion } from "vite";
+import { defineConfig, mergeConfig, version as viteVersion } from "vite";
 import {
   manifest, createExternalMatcher, apiDefines, resolveEnvironment,
 } from "@ferryrsvp/runtime-manifest";
@@ -36,4 +36,24 @@ export function defineSliceConfig({
   });
   return defineConfig(({ mode }) =>
     mode === "production" ? productionConfig() : {});
+}
+
+/**
+ * Applies a slice's CSS handling to another Vite config, typically a rendered
+ * slice's server (SSR) build: the same `import "./x.css"` rewrite and
+ * @custom-media resolution as defineSliceConfig, so the server bundle records
+ * exactly the stylesheets, keys and CSS the browser build injects. Read them
+ * with sliceStyleTags() from "@ferryrsvp/vite-config/slice-css".
+ *
+ * `name` must be the slice's defineSliceConfig name: it is the key prefix.
+ */
+export function withSliceCss(config, { name }) {
+  if (!name) throw new Error("withSliceCss: pass the slice's name");
+  if (typeof config === "function") {
+    throw new Error("withSliceCss: pass a config object, not a function");
+  }
+  return mergeConfig(config, {
+    css: { postcss: { plugins: [postcssCustomMedia()] } },
+    plugins: [sliceCssPlugin({ name })],
+  });
 }

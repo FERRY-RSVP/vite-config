@@ -36,6 +36,35 @@ import natively.
   class-name map.
 - Imports with a query (`?inline`, `?url`, `?raw`) are left to Vite.
 
+### Rendered slices
+
+A pre-rendered page paints before the slice module runs, so CSS injected by the
+module would arrive after first paint. A rendered slice puts the same styles
+into the page `<head>` at build time instead:
+
+```js
+// vite.server.config.mjs — the slice's SSR build
+import { defineConfig } from "vite";
+import { withSliceCss } from "@ferryrsvp/vite-config";
+
+export default withSliceCss(defineConfig({ build: { ssr: "src/server.tsx" } }), {
+  name: "web-discovery", // the same name as defineSliceConfig's
+});
+```
+
+```js
+// the page build, after importing the server bundle
+import { sliceStyleTags } from "@ferryrsvp/vite-config/slice-css";
+
+const head = composeHead(page) + sliceStyleTags();
+```
+
+On the server the runtime records each stylesheet (there is no `document`);
+`sliceStyleTags()` renders them as `<style data-slice-css="<slice>/<path>">`
+with the keys the browser injector uses, so the browser finds them already in
+`<head>` and adds nothing. Re-render the pages whenever the slice deploys, so a
+page never carries older CSS than the module that hydrates it.
+
 ## Runtime manifest
 
 Both factories read `@ferryrsvp/runtime-manifest` at config-load time (to
