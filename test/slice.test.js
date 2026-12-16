@@ -34,10 +34,16 @@ describe("defineSliceConfig", () => {
     expect(resolve({ ...base, apiDefines: false })).not.toHaveProperty("define");
   });
 
-  it("registers exactly one checker plugin", () => {
+  it("registers the slice-css plugin and exactly one checker plugin", () => {
     const plugins = resolve(base).plugins.flat(Infinity);
     expect(plugins.filter((p) => p?.name?.includes("checker"))).toHaveLength(1);
-    expect(plugins).toHaveLength(1);
+    expect(plugins.map((p) => p?.name)).toContain("ferryrsvp:slice-css");
+    expect(plugins).toHaveLength(2);
+  });
+
+  it("resolves custom media in slice CSS", () => {
+    const { plugins } = resolve(base).css.postcss;
+    expect(plugins.map((p) => p.postcssPlugin)).toEqual(["postcss-custom-media"]);
   });
 
   it("returns an empty config outside production", () => {

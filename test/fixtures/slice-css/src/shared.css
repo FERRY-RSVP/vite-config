@@ -1,0 +1,11 @@
+@import "./breakpoints.css";
+
+.slice-css-shared {
+  color: var(--fr-color-text-primary);
+}
+
+@media (--bp-lg-down) {
+  .slice-css-shared {
+    padding: 0;
+  }
+}

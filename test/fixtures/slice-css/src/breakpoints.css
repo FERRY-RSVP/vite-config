@@ -1,0 +1,2 @@
+/* Stands in for web-ux's breakpoints.css: definitions only, no rules. */
+@custom-media --bp-lg-down (max-width: 1023.98px);

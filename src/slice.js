@@ -3,7 +3,9 @@ import {
   manifest, createExternalMatcher, apiDefines, resolveEnvironment,
 } from "@ferryrsvp/runtime-manifest";
 import checker from "vite-plugin-checker";
+import postcssCustomMedia from "postcss-custom-media";
 import { assertViteVersion } from "./assert-vite.js";
+import { sliceCssPlugin } from "./slice-css.js";
 
 export function defineSliceConfig({
   name, srcFiles, srcPrefix = "",
@@ -15,6 +17,9 @@ export function defineSliceConfig({
   const productionConfig = () => ({
     ...(withApiDefines
       ? { define: apiDefines(resolveEnvironment(process.env)) } : {}),
+    // Breakpoints are @custom-media (web-ux's breakpoints.css, pulled in with a
+    // CSS @import); resolved to plain media queries at build time.
+    css: { postcss: { plugins: [postcssCustomMedia()] } },
     build: {
       outDir, emptyOutDir: true,
       lib: {
@@ -24,7 +29,10 @@ export function defineSliceConfig({
       },
       rollupOptions: { external: isExternal },
     },
-    plugins: [checker({ typescript: { tsconfigPath } })],
+    plugins: [
+      sliceCssPlugin({ name }),
+      checker({ typescript: { tsconfigPath } }),
+    ],
   });
   return defineConfig(({ mode }) =>
     mode === "production" ? productionConfig() : {});

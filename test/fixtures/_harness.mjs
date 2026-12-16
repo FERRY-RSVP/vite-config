@@ -8,10 +8,10 @@ import { describeBuild } from "../../src/invariant.js";
 
 export const fixturesDir = dirname(fileURLToPath(import.meta.url));
 
-// The gate's inputs. (lib-bundle's vite.config.leaky.mjs is a test control,
-// not a gate fixture.)
+// The gate's inputs. (lib-bundle's vite.config.leaky.mjs and slice-css's
+// vite.config.module.mjs are test controls, not gate fixtures.)
 export const FIXTURES = [
-  "slice-multi", "slice-single-noapi", "lib-manifest-api",
+  "slice-multi", "slice-single-noapi", "slice-css", "lib-manifest-api",
   "lib-manifest-noapi", "lib-none", "lib-bundle",
 ];
 
