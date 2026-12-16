@@ -1,2 +1,2 @@
-export { defineSliceConfig } from "./slice.js";
+export { defineSliceConfig, withSliceCss } from "./slice.js";
 export { defineLibraryConfig } from "./library.js";

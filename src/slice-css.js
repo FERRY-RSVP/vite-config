@@ -10,7 +10,15 @@
 //
 // Only production builds use it: defineSliceConfig returns {} in dev, where
 // Vite serves `import "./x.css"` natively.
+//
+// Rendered slices also build a server bundle (withSliceCss). There is no
+// document on the server, so the runtime records each stylesheet in a
+// process-wide registry instead; the page build reads it with sliceStyleTags()
+// (./slice-css-tags.js) and puts the same <style data-slice-css> tags into the
+// page <head>. The browser injector then finds the key already present and
+// skips it, so a pre-rendered page paints styled.
 import { relative, resolve, sep } from "node:path";
+import { REGISTRY_KEY } from "./slice-css-tags.js";
 
 const RUNTIME_ID = "virtual:ferryrsvp-slice-css-runtime";
 const RESOLVED_RUNTIME_ID = `\0${RUNTIME_ID}`;
@@ -23,11 +31,17 @@ const STYLE_SUFFIX = ".slice-css.js";
 const CSS_LANGS = /\.(css|less|sass|scss|styl|stylus|pcss|postcss|sss)$/;
 const CSS_MODULE = /\.module\.(css|less|sass|scss|styl|stylus|pcss|postcss|sss)$/;
 
-// Runs in the browser. Dedupes against the DOM rather than module state, so a
+// In the browser: dedupes against the DOM rather than module state, so a
 // second evaluation of the same stylesheet (another copy of a chunk, a
-// re-import with a query) still finds the first <style>.
+// re-import with a query, or a <style> the page was rendered with) still finds
+// the first one. Without a document (a server bundle, a worker, plain Node):
+// records the stylesheet for sliceStyleTags(), first evaluation wins.
 const RUNTIME = `export function injectStyle(key, css) {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined") {
+    const registry = (globalThis[Symbol.for(${JSON.stringify(REGISTRY_KEY)})] ??= new Map());
+    if (!registry.has(key)) registry.set(key, css);
+    return;
+  }
   for (const node of document.head.querySelectorAll("style[data-slice-css]")) {
     if (node.getAttribute("data-slice-css") === key) return;
   }

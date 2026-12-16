@@ -14,7 +14,11 @@
   "exports": {
     ".": "./src/index.js",
     "./slice": "./src/slice.js",
-    "./library": "./src/library.js"
+    "./library": "./src/library.js",
+    "./slice-css": {
+      "types": "./src/slice-css-tags.d.ts",
+      "default": "./src/slice-css-tags.js"
+    }
   },
   "files": [
     "src",
